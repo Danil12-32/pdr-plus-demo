@@ -1,7 +1,7 @@
 # Design
 
-- **Manrope** sets headlines and the wordmark. **Golos Text** handles practical reading and controls.
-- A neutral pale gray supports the sections with details. Near-black graphite carries the photographic hero and the repair comparison. The lime line «Без покраски.» is the hero’s sole contrasting headline phrase. Inspection lime highlights interactive controls and important content.
-- The hero mirrors workshop lighting: a colored reflection moves with a pointer over a photographed body panel. The horizontal comparison illustrates how a dent bends the reflection.
-- Layout uses full-width sections, ruled lists of services and small, explicit controls. The mobile contact bar keeps calling and photo assessment within reach.
-- Photo illustrations stand apart from the real work described in public 2GIS reviews.
+- Manrope for headlines and the wordmark. Golos Text for labels, descriptions and controls.
+- Dark graphite surfaces throughout, with warm copper for calls to action and the signature line «без покраски.» on the first screen.
+- The hero introduces the car. A locked camera then shows the damaged door, the mechanic working and the repaired surface. On desktop the film frame stays in view while chapters scroll past. On smaller screens the frames appear beside their explanations.
+- The comparison uses two actual rendered states, including a visibly concave panel. All repair images are illustrations, while the named workshop, public reviews and navigation data come from 2GIS.
+- The route panel pairs the exact address and a navigation link with a clearly labelled illustration.

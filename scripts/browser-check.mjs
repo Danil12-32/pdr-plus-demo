@@ -47,8 +47,17 @@ try {
 
     const slider = page.getByRole('slider', { name: /до и после/ });
     await slider.press('ArrowRight');
-    assert.equal(await slider.getAttribute('aria-valuetext'), '56% изображения до ремонта');
-    await page.locator('.before-image[data-drawn="true"]').waitFor({ state: 'attached' });
+    assert.equal(await slider.getAttribute('aria-valuetext'), '61% изображения до ремонта');
+    await page.waitForFunction(() => document.querySelector('.before-image').naturalWidth > 0);
+    if (width >= 820) {
+      await page.waitForSelector('[data-repair][data-js-motion]');
+      for (const stage of ['before', 'during', 'after', 'before']) {
+        await page.locator('#stage-' + stage).evaluate((element) => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+        await page.waitForFunction((id) => document.querySelector('[data-repair]').dataset.current === id, stage);
+      }
+    } else {
+      assert(await page.locator('.chapter-photo').first().isVisible());
+    }
     await page.getByText('Какие фото прислать?', { exact: true }).click();
     assert(await page.getByText(/Сделайте общий кадр детали/).isVisible());
     assert.deepEqual(errors, [], width + 'px script errors');
@@ -68,9 +77,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   await page.context().route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   await page.goto(origin);
-  await page.mouse.move(660, 300);
-  const tilt = await page.locator('.hero-perspective').evaluate((element) => getComputedStyle(element).transform);
-  assert.equal(tilt, 'none', 'Hero tilt should respect reduced motion');
+  assert.equal(await page.locator('.film').isVisible(), false, 'Sticky film should respect reduced motion');
+  assert(await page.locator('.chapter-photo').first().isVisible());
   await page.getByRole('link', { name: 'Открыть Telegram' }).click();
   await page.waitForURL('**/thanks.html');
   assert(await page.getByRole('heading', { name: 'Спасибо, что заглянули.' }).isVisible());

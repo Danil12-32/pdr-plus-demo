@@ -109,7 +109,7 @@ async function build() {
     await appendFile(join(output, 'app.js'), '\n' + hook);
   }
   await writeFile(errorFile, (await readFile(errorFile, 'utf8')).replaceAll('href="/"', 'href="' + site.pathname + '"'));
-  const cachedAssets = ['style.css', 'app.js', 'assets/hero.webp', 'assets/panel.webp', 'assets/mark.svg'];
+  const cachedAssets = ['style.css', 'app.js', 'assets/hero.webp', 'assets/mark.svg', 'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/repair-detail.webp', 'assets/arrival.webp'];
   const assetVersions = new Map(await Promise.all(cachedAssets.map(async (asset) => {
     const bytes = await readFile(join(output, asset));
     const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
