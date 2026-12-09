@@ -44,7 +44,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid
 h1, h2, h3, p, figure, blockquote { margin: 0; }
 h1, h2, h3, .brand { font-family: var(--display); }
 h1, h2 { text-wrap: balance; }
-h2 { font-size: clamp(2.35rem, 5.2vw, 5rem); letter-spacing: -.075em; line-height: 1.01; font-weight: 800; }
+h2 { font-size: clamp(2.35rem, 5.2vw, 5rem); letter-spacing: -.06em; line-height: 1.01; font-weight: 800; }
 h3 { line-height: 1.17; }
 section[id] { scroll-margin-top: 1rem; }
 .shell { width: min(100% - 104px, 1344px); margin-inline: auto; }
