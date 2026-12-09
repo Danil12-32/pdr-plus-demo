@@ -7,9 +7,10 @@
 
 ## Проверить и открыть локально
 
-Нужен Node.js 24.
+Для локального запуска нужны Node.js 24, Bash и FFmpeg. Вступительный ролик собирается из кадров проекта. Монтаж использует кадр мойки [Tima Miroshnichenko / Pexels](https://www.pexels.com/video/man-washing-car-6873151/), когда он доступен при сборке, и собственную иллюстрацию в остальных случаях.
 
 ```sh
+bash scripts/intro-film.sh
 node scripts/site.mjs check
 node scripts/site.mjs serve
 ```

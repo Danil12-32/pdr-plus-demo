@@ -32,12 +32,15 @@
         <a href="#reviews">Отзывы</a>
         <a href="#contacts">Как проехать</a>
       </nav>
+      <a class="quick-price" href="#services">Цены</a>
       <a class="button button-outline head-action" href="#estimate">Оценить по фото</a>
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="headline">
+    <section class="hero" aria-labelledby="headline" data-intro>
       <img class="hero-photo" src="assets/hero.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      <video class="hero-video" muted playsinline preload="none" poster="assets/hero.webp" aria-hidden="true" data-film-src="assets/intro.mp4"></video>
+      <div class="hero-lockup" aria-hidden="true">PDR<span>+</span><small>PDR Plus</small></div>
       <div class="shell hero-body">
         <p class="hero-location">Кемерово <span aria-hidden="true">/</span> Терешковой, 41/3</p>
         <h1 id="headline">Убираем<br>вмятины <span class="hero-signature">без покраски.</span></h1>
@@ -49,7 +52,7 @@
       </div>
       <div class="shell hero-footer">
         <a href="#reviews"><span class="rating-star" aria-hidden="true">★</span> 5,0 <span>в 2ГИС</span></a>
-        <span>Демо для PDR Plus</span>
+        <button class="button-outline intro-control" type="button" data-intro-control hidden>Смотреть вступление</button>
       </div>
     </section>
 
@@ -98,18 +101,24 @@
       <div class="shell">
         <div class="section-head result-head">
           <h2 id="result-title">Посмотрите ближе.</h2>
-          <p>Потяните разделитель, чтобы увидеть форму двери до и после ремонта.</p>
+          <p>Выберите пример и потяните разделитель. Сравнение работает мышью, касанием и стрелками.</p>
         </div>
-        <figure class="work-figure">
+        <figure class="work-figure" data-comparison-set>
+          <div class="comparison-switch" role="group" aria-label="Примеры до и после" hidden>
+            <button type="button" aria-pressed="true" data-before="assets/repair-before.webp" data-after="assets/repair-after.webp" data-alt="Ровная дверь после ремонта" data-caption="Графитовая дверь · демонстрация метода PDR">Вмятина</button>
+            <button type="button" aria-pressed="false" data-before="assets/polish-before.webp" data-after="assets/polish-after.webp" data-alt="Полированная автомобильная панель с чётким отражением" data-caption="Потускневший лак и зеркало после полировки">Полировка</button>
+            <button type="button" aria-pressed="false" data-before="assets/wash-before.webp" data-after="assets/wash-after.webp" data-alt="Чистое графитовое купе после мойки" data-caption="Грязный кузов и результат мойки · демонстрация">Мойка</button>
+            <button type="button" aria-pressed="false" data-before="assets/interior-before.webp" data-after="assets/interior-after.webp" data-alt="Чистый салон с графитовыми сиденьями" data-caption="Запылённый и очищенный салон · демонстрация">Салон</button>
+          </div>
           <div class="comparison" data-compare>
-            <img src="assets/repair-after.webp" width="768" height="512" alt="Ровная дверь после ремонта" class="after-image" loading="lazy">
-            <img src="assets/repair-before.webp" width="768" height="512" alt="" class="before-image" aria-hidden="true" loading="lazy">
+            <img src="assets/repair-after.webp" width="768" height="512" alt="Ровная дверь после ремонта" class="after-image" data-after-image loading="lazy">
+            <img src="assets/repair-before.webp" width="768" height="512" alt="" class="before-image" data-before-image aria-hidden="true" loading="lazy">
             <span class="compare-tag compare-before" aria-hidden="true">До</span>
             <span class="compare-tag compare-after" aria-hidden="true">После</span>
             <div class="compare-divider" aria-hidden="true"><span>‹ ›</span></div>
             <input type="range" min="0" max="100" value="60" aria-label="Граница сравнения до и после" aria-valuetext="60% изображения до ремонта">
           </div>
-          <figcaption><span>Графитовая дверь · демонстрация метода PDR</span><a class="text-link" href="works.html">Примеры ремонта PDR Plus</a></figcaption>
+          <figcaption><span data-compare-caption>Графитовая дверь · демонстрация метода PDR</span><a class="text-link" href="works.html">Примеры ремонта PDR Plus</a></figcaption>
         </figure>
       </div>
     </section>
@@ -123,13 +132,99 @@
         <div class="service-layout">
           <figure class="service-photo"><img src="assets/repair-detail.webp" width="768" height="512" alt="Графитовый кузов в свете инспекционной лампы" loading="lazy"></figure>
           <div class="service-menu">
-            <article><div><h3>Небольшая вмятина</h3><p>Локальный след от удара на двери или крыле.</p></div><strong>от 1 500 ₽</strong></article>
-            <article><div><h3>Глубокая вмятина или залом</h3><p>Повреждение металла на двери, капоте или крыле. Возможность PDR зависит от состояния краски.</p></div><strong>от 3 500 ₽</strong></article>
-            <article><div><h3>Локальная полировка</h3><p>Поверхностные потёртости и следы на лаке.</p></div><strong>от 1 000 ₽</strong></article>
-            <article><div><h3>Маскировка царапин и сколов</h3><p>Способ обработки зависит от глубины повреждения.</p></div><strong>от 1 200 ₽</strong></article>
-            <a class="button button-accent" href="#estimate">Узнать цену по фото</a>
+            <article data-service="dent" data-rate="1500"><div><h3>Небольшая вмятина</h3><p>Локальный след от удара на двери или крыле.</p></div><strong>от 1 500 ₽</strong></article>
+            <article data-service="crease" data-rate="3500"><div><h3>Глубокая вмятина или залом</h3><p>Повреждение металла на двери, капоте или крыле. Возможность PDR зависит от состояния краски.</p></div><strong>от 3 500 ₽</strong></article>
+            <article data-service="polish" data-rate="1000"><div><h3>Локальная полировка</h3><p>Поверхностные потёртости и следы на лаке.</p></div><strong>от 1 000 ₽</strong></article>
+            <article data-service="chip" data-rate="1200"><div><h3>Маскировка царапин и сколов</h3><p>Способ обработки зависит от глубины повреждения.</p></div><strong>от 1 200 ₽</strong></article>
+            <a class="button button-accent" href="#calculator">Рассчитать стоимость</a>
           </div>
         </div>
+        <form class="estimate-calculator" id="calculator" data-calculator aria-labelledby="calc-title">
+          <div class="calc-copy">
+            <h3 id="calc-title">Калькулятор ремонта</h3>
+            <p>Ориентир по демо-прайсу. Окончательная оценка зависит от повреждения.</p>
+          </div>
+          <div class="calc-inputs">
+            <label for="calc-service">Услуга</label>
+            <select id="calc-service" name="service">
+              <option value="dent">Небольшая вмятина</option>
+              <option value="crease">Глубокая вмятина или залом</option>
+              <option value="polish">Локальная полировка</option>
+              <option value="chip">Маскировка царапин и сколов</option>
+            </select>
+            <label for="calc-count">Количество участков</label>
+            <select id="calc-count" name="areas">
+              <option value="1">1 участок</option>
+              <option value="2">2 участка</option>
+              <option value="3">3 участка</option>
+              <option value="4">4 участка</option>
+              <option value="5">5 участков</option>
+            </select>
+          </div>
+          <div class="calc-result">
+            <output id="calc-total" for="calc-service calc-count" aria-live="polite">от 1 500 ₽</output>
+            <a class="button button-accent" href="https://t.me/+79133083711?text=Здравствуйте%21%20Хочу%20оценить%20вмятину%20на%20автомобиле.%20Прикладываю%20фото." target="_blank" rel="noopener" data-calc-link data-contact>Уточнить в Telegram</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="repair-section technical-section shell" id="engineering" aria-labelledby="engineering-title" data-repair data-cutaway>
+      <div class="section-head">
+        <h2 id="engineering-title">Купе в разборе.</h2>
+        <p>Иллюстрация устройства автомобиля. Листайте, чтобы увидеть салон, моторный отсек, колёса и обратную сборку.</p>
+      </div>
+      <div class="repair-grid">
+        <div class="film" aria-hidden="true">
+          <img src="assets/tech-closed.webp" width="768" height="512" alt="" class="film-frame" fetchpriority="low" data-frame="closed">
+          <img src="assets/tech-open.webp" width="768" height="512" alt="" class="film-frame" fetchpriority="low" data-frame="open">
+          <img src="assets/tech-exploded.webp" width="768" height="512" alt="" class="film-frame" fetchpriority="low" data-frame="exploded">
+          <img src="assets/tech-closed.webp" width="768" height="512" alt="" class="film-frame" fetchpriority="low" data-frame="reassembled">
+          <img src="assets/tech-depart.webp" width="768" height="512" alt="" class="film-frame" fetchpriority="low" data-frame="depart">
+          <div class="film-caption"><span data-film-label>Купе в сборе</span><span>Техническая визуализация</span></div>
+        </div>
+        <ol class="chapters">
+          <li class="chapter" id="tech-closed" data-stage="closed" data-label="Купе в сборе">
+            <figure class="chapter-photo"><img src="assets/tech-closed.webp" width="768" height="512" alt="Графитовое купе с закрытыми дверями, капотом и багажником" loading="lazy"></figure>
+            <div class="chapter-copy">
+              <p class="chapter-label"><span>01</span> Купе в сборе</p>
+              <h3>Кузов целиком</h3>
+              <p>Положение дверей, капота и колёс помогает понять, с какой стороны лежит нужная деталь.</p>
+            </div>
+          </li>
+          <li class="chapter" id="tech-open" data-stage="open" data-label="Двери и капот">
+            <figure class="chapter-photo"><img src="assets/tech-open.webp" width="768" height="512" alt="Купе с поднятым капотом и открытыми дверями" loading="lazy"></figure>
+            <div class="chapter-copy">
+              <p class="chapter-label"><span>02</span> Двери и капот</p>
+              <h3>Что внутри</h3>
+              <p>Двери открывают доступ к салону, а поднятый капот показывает подкапотное пространство.</p>
+            </div>
+          </li>
+          <li class="chapter" id="tech-exploded" data-stage="exploded" data-label="Детали отдельно">
+            <figure class="chapter-photo"><img src="assets/tech-exploded.webp" width="768" height="512" alt="Отделённые панели и колёса демонстрационного автомобиля" loading="lazy"></figure>
+            <div class="chapter-copy">
+              <p class="chapter-label"><span>03</span> Детали отдельно</p>
+              <h3>Кузов в разборе</h3>
+              <p>На этом кадре видны панели, салон и колёса. В реальном ремонте вмятины доступ подбирают для конкретной детали.</p>
+            </div>
+          </li>
+          <li class="chapter" id="tech-reassembled" data-stage="reassembled" data-label="Обратная сборка">
+            <figure class="chapter-photo"><img src="assets/tech-closed.webp" width="768" height="512" alt="Двери, капот и колёса снова на своих местах" loading="lazy"></figure>
+            <div class="chapter-copy">
+              <p class="chapter-label"><span>04</span> Обратная сборка</p>
+              <h3>Снова в сборе</h3>
+              <p>Панели и колёса возвращаются на свои места, капот и двери закрываются.</p>
+            </div>
+          </li>
+          <li class="chapter" id="tech-depart" data-stage="depart" data-label="Выезд">
+            <figure class="chapter-photo"><img src="assets/tech-depart.webp" width="768" height="512" alt="Собранное графитовое купе выезжает из света" loading="lazy"></figure>
+            <div class="chapter-copy">
+              <p class="chapter-label"><span>05</span> Выезд</p>
+              <h3>Машина уезжает</h3>
+              <p>Купе уходит из света в темноту.</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

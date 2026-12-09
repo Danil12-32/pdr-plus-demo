@@ -13,7 +13,7 @@ const mode = process.argv[2] || 'check';
 const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp',
-  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.mp4': 'video/mp4',
 };
 
 async function filesIn(folder) {
@@ -109,7 +109,13 @@ async function build() {
     await appendFile(join(output, 'app.js'), '\n' + hook);
   }
   await writeFile(errorFile, (await readFile(errorFile, 'utf8')).replaceAll('href="/"', 'href="' + site.pathname + '"'));
-  const cachedAssets = ['style.css', 'app.js', 'assets/hero.webp', 'assets/mark.svg', 'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/repair-detail.webp', 'assets/arrival.webp'];
+  const cachedAssets = [
+    'style.css', 'app.js', 'assets/intro.mp4', 'assets/hero.webp', 'assets/mark.svg',
+    'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/repair-detail.webp', 'assets/arrival.webp',
+    'assets/polish-before.webp', 'assets/polish-after.webp', 'assets/wash-before.webp', 'assets/wash-after.webp', 'assets/interior-before.webp', 'assets/interior-after.webp',
+    'assets/tech-closed.webp', 'assets/tech-open.webp', 'assets/tech-exploded.webp', 'assets/tech-depart.webp',
+  ];
+  assert((await stat(join(output, 'assets', 'intro.mp4'))).size < 2_500_000, 'Intro video exceeds page budget');
   const assetVersions = new Map(await Promise.all(cachedAssets.map(async (asset) => {
     const bytes = await readFile(join(output, asset));
     const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
@@ -117,7 +123,7 @@ async function build() {
   })));
   for (const page of (await filesIn(output)).filter((path) => path.endsWith('.html'))) {
     const html = await readFile(page, 'utf8');
-    await writeFile(page, html.replace(/\b(href|src)="([^"]+)"/g, (original, attribute, url) => {
+    await writeFile(page, html.replace(/\b(href|src|poster|data-film-src|data-before|data-after)="([^"]+)"/g, (original, attribute, url) => {
       return assetVersions.has(url) ? attribute + '="' + assetVersions.get(url) + '"' : original;
     }));
   }
