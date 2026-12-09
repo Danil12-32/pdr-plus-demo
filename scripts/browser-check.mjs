@@ -25,6 +25,7 @@ try {
     await page.context().route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
     await page.goto(origin);
     await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({content:'html {scroll-behavior:auto !important}' });
     assert(await page.locator('.hero video').evaluate((video) => video.loop && video.muted && video.playsInline));
     const geometry = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
@@ -65,9 +66,9 @@ try {
       const lamp=page.locator('.lamp');
       await lamp.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       const box=await lamp.boundingBox();
-      await page.touchscreen.tap(box.x+box.width*.42,Math.min(height/2,box.y+box.height*.5));
+      await page.touchscreen.tap(box.x+box.width*.42,Math.max(box.y+5,Math.min(height/2,box.y+box.height*.5)));
       const first=await page.locator('#beam').inputValue();
-      await page.touchscreen.tap(box.x+box.width*.58,Math.min(height/2,box.y+box.height*.5));
+      await page.touchscreen.tap(box.x+box.width*.58,Math.max(box.y+5,Math.min(height/2,box.y+box.height*.5)));
       assert.notEqual(await page.locator('#beam').inputValue(),first,'touch lamp '+width);
     }
     await page.locator('#beam').press('ArrowRight');

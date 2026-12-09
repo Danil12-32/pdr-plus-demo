@@ -54,7 +54,8 @@ async function check(directory, basePath) {
     pages.set(page, { html, ids });
   }
   assert.equal(pages.size, 4);
-  assert.equal((pages.get('index.html').html.match(/<summary>/g) || []).length, 5);
+  const faq = pages.get('index.html').html.match(/<section\b[^>]*\bid="faq"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.equal((faq?.match(/<summary>/g) || []).length, 5, 'Expected five FAQ entries');
   assert(pages.get('index.html').html.includes('property="og:image"'));
   for (const file of files.filter((path) => /\.(?:css|html|js)$/.test(path))) {
     const relativePath = normalize(relative(directory, file));
