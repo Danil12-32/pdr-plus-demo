@@ -44,7 +44,7 @@ if (menu) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
   });
-  menu.addEventListener('focusout', e => { if (!menu.contains(e.relatedTarget)) menu.open = false; });
+  menu.addEventListener('focusout', e => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
 }
 
 // A virtual inspection board. Reflected stripes bend only over the depressed metal.

@@ -355,6 +355,7 @@ button:focus-visible { outline:3px solid var(--metal); outline-offset:3px; }
 .estimate-panel { align-self:start; padding-bottom:var(--section); }
 .estimate-panel .button { flex-shrink:0; }
 .compact-nav { display:none; }
+.motion-setting:focus { top:5.7rem; }
 .motion-setting { font:inherit; border:0; cursor:pointer; }
 .comparison input,#beam { touch-action:pan-y; }
 .calc-inputs select { font-size:1rem; }

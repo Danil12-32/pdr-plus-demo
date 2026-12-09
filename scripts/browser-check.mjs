@@ -54,6 +54,7 @@ try {
     assert(await page.locator('.hero video').evaluate(v=>v.paused));
     await toggle.press('Enter');
     await page.waitForFunction(()=>!document.querySelector('video').paused);
+    await toggle.press('Tab');
     if(width<=900){
       await page.locator('.compact-nav summary').tap();
       await page.locator('.compact-nav a[href="#work"]').tap();
