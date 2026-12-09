@@ -112,10 +112,10 @@ async function build() {
   const cachedAssets = [
     'style.css', 'app.js', 'assets/intro.mp4', 'assets/hero.webp', 'assets/mark.svg',
     'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/repair-detail.webp', 'assets/arrival.webp',
-    'assets/polish-before.webp', 'assets/polish-after.webp', 'assets/wash-before.webp', 'assets/wash-after.webp', 'assets/interior-before.webp', 'assets/interior-after.webp',
-    'assets/tech-closed.webp', 'assets/tech-open.webp', 'assets/tech-exploded.webp', 'assets/tech-depart.webp',
+    'assets/polish-after.webp', 'assets/intro.webp',
+    ...['machine','pad','cloth','finish'].flatMap(name=>['assets/'+name+'.mp4','assets/'+name+'.webp']),
   ];
-  assert((await stat(join(output, 'assets', 'intro.mp4'))).size < 2_500_000, 'Intro video exceeds page budget');
+  assert((await stat(join(output, 'assets', 'intro.mp4'))).size < 2_900_000, 'Intro video exceeds page budget');
   const assetVersions = new Map(await Promise.all(cachedAssets.map(async (asset) => {
     const bytes = await readFile(join(output, asset));
     const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 10);

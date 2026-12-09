@@ -1,37 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-assets='site/assets'
-
-still() {
-  local asset="$1" frames="$2" move="$3" anchor="$4" output="$5"
-  local filter="scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,zoompan=z='1.02+$move*on/$frames':x='(iw-iw/zoom)*$anchor':y='(ih-ih/zoom)/2':d=$frames:s=960x540:fps=24,setsar=1"
-  ffmpeg -hide_banner -loglevel error -y -filter_threads 1 -i "$assets/$asset" \
-    -vf "$filter" -an -frames:v "$frames" -c:v libx264 -threads 2 -preset fast -crf 22 -pix_fmt yuv420p "$work/$output.mp4"
+out=site/assets
+ff() { ffmpeg -nostdin -hide_banner -loglevel error -y -filter_threads 1 "$@"; }
+clip() {
+  local name=$1 size=$2 id
+  shift 2
+  for id in "$@"; do
+    echo "Acquiring $name from Pexels $id"
+    if curl -fsSL --retry 1 --max-time 75 "https://www.pexels.com/download/video/$id/" -o "$work/$name.mov" &&
+      ff -i "$work/$name.mov" -t 8 -an -vf "fps=25,scale=$size:force_original_aspect_ratio=increase,crop=$size,setsar=1,eq=saturation=0.76:contrast=1.04" -c:v libx264 -threads 2 -preset fast -crf 23 -maxrate 2200k -bufsize 3200k -pix_fmt yuv420p -movflags +faststart "$out/$name.mp4"; then
+      ff -ss 0.1 -i "$out/$name.mp4" -frames:v 1 -quality 76 "$out/$name.webp"
+      echo "Used $id for $name"
+      return 0
+    fi
+  done
+  return 1
 }
-
-still 'intro-arrival.webp' 36 .13 .73 '01'
-if curl --fail --silent --show-error --location --max-time 12 --max-filesize 36000000 \
-    'https://www.pexels.com/download/video/6873151/' -o "$work/wash-stock.mp4" &&
-    ffmpeg -hide_banner -loglevel error -y -filter_threads 1 -i "$work/wash-stock.mp4" \
-      -vf 'scale=960:540:force_original_aspect_ratio=increase,crop=960:540,setsar=1,fps=24,eq=saturation=0.78:contrast=1.05' \
-      -an -frames:v 37 -c:v libx264 -threads 2 -preset fast -crf 22 -pix_fmt yuv420p "$work/02.mp4"; then
-  echo 'Wash sequence uses licensed footage from Pexels / Tima Miroshnichenko.'
-else
-  echo 'Wash sequence uses the original campaign illustration.'
-  still 'intro-wash.webp' 37 .105 .62 '02'
-fi
-still 'repair-before.webp' 34 .18 .53 '03'
-still 'repair-during.webp' 46 .125 .57 '04'
-still 'repair-after.webp' 33 .065 .51 '05'
-still 'hero.webp' 57 .085 .73 '06'
-
-for scene in 01 02 03 04 05 06; do
-  printf "file '%s.mp4'\n" "$scene"
-done > "$work/shots.txt"
-
-ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$work/shots.txt" \
-  -c copy -movflags +faststart "$assets/intro.mp4"
-ffprobe -v error -show_entries format=duration,size -of compact "$assets/intro.mp4"
+clip night 1440:810 29498826 30418730
+clip finish 1440:810 6159208 6872070
+clip machine 1440:810 6158135 6157779
+clip pad 1280:720 6159183 6159147
+clip cloth 720:1280 6872478 37614851
+# Cut on motion. End on the start of the first take so the loop joins in camera.
+ff -i "$out/night.mp4" -i "$out/machine.mp4" -i "$out/finish.mp4" -filter_complex_threads 1 -filter_complex '
+[0:v]split=2[a][b];
+[a]trim=start=1:end=5,setpts=PTS-STARTPTS[v0];
+[1:v]trim=start=1:end=4.2,setpts=PTS-STARTPTS[v1];
+[2:v]trim=start=0:end=3.6,setpts=PTS-STARTPTS[v2];
+[b]trim=end=1,setpts=PTS-STARTPTS[v3];
+[v0][v1][v2][v3]concat=n=4:v=1:a=0[v]' -map '[v]' -an -c:v libx264 -threads 2 -preset fast -crf 23 -maxrate 1550k -bufsize 1800k -pix_fmt yuv420p -movflags +faststart "$out/intro.mp4"
+ff -i "$out/intro.mp4" -frames:v 1 -quality 78 "$out/intro.webp"
+ffprobe -v error -show_entries format=duration,size -of compact "$out/intro.mp4"

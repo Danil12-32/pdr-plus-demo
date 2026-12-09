@@ -1,98 +1,102 @@
-const intro = document.querySelector('[data-intro]');
-if (intro) {
-  const movie = intro.querySelector('video');
-  const control = intro.querySelector('[data-intro-control]');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let request = 0;
-
-  const finish = (revealBrand = false) => {
-    request++;
-    movie.pause();
-    intro.dataset.introState = 'ready';
-    intro.toggleAttribute('data-brand-visible', revealBrand);
-    control.textContent = 'Смотреть вступление';
-  };
-  const play = async () => {
-    const currentRequest = ++request;
-    intro.dataset.introState = 'starting';
-    intro.removeAttribute('data-brand-visible');
-    control.textContent = 'Пропустить вступление';
-    if (!movie.getAttribute('src')) movie.src = movie.dataset.filmSrc;
-    if (movie.readyState > 0) movie.currentTime = 0;
-    try {
-      await movie.play();
-    } catch {
-      if (currentRequest === request) finish();
-      return;
-    }
-    if (currentRequest !== request) movie.pause();
-  };
-
-  control.hidden = false;
-  control.addEventListener('click', () => {
-    if (intro.dataset.introState === 'playing' || intro.dataset.introState === 'starting') finish(true);
-    else play();
-  });
-  movie.addEventListener('playing', () => {
-    if (intro.dataset.introState === 'starting') intro.dataset.introState = 'playing';
-  });
-  movie.addEventListener('timeupdate', () => {
-    if (intro.dataset.introState === 'playing' && movie.duration - movie.currentTime < 1.65) {
-      intro.setAttribute('data-brand-visible', '');
-    }
-  });
-  movie.addEventListener('ended', () => finish(true));
-  movie.addEventListener('error', () => finish());
-  still.addEventListener('change', () => { if (still.matches) finish(); });
-  const visibility = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting && intro.dataset.introState === 'playing') finish();
-  });
-  visibility.observe(intro);
-  if (!still.matches && !navigator.connection?.saveData && intro.getBoundingClientRect().bottom > 0) play();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+for (const reel of document.querySelectorAll('.reel')) {
+  const video = reel.querySelector('video');
+  const button = reel.querySelector('.motion');
+  let visible = false, stopped = reduced.matches, pending = false;
+  video.muted = true;
+  video.autoplay = false;
+  button.hidden = false;
+  function label() {
+    const paused = stopped || (visible && video.paused && !pending);
+    button.classList.toggle('paused', paused);
+    button.setAttribute('aria-label', paused ? 'Продолжить видео' : 'Пауза');
+    button.title = button.getAttribute('aria-label');
+  }
+  async function sync() {
+    if (!visible || stopped || document.hidden) { video.pause(); label(); return; }
+    if (!video.src) video.src = video.dataset.filmSrc;
+    pending = true;
+    label();
+    try { await video.play(); }
+    catch (error) { if (error.name !== 'AbortError') stopped = true; }
+    finally { pending = false; label(); }
+  }
+  if (stopped) video.pause();
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, {threshold:0}).observe(reel);
+  button.onclick = () => { stopped = !button.classList.contains('paused'); sync(); };
+  video.addEventListener('playing', label);
+  video.addEventListener('pause', label);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', () => { stopped = reduced.matches; sync(); });
+  const timeline = reel.querySelector('.timeline');
+  if (timeline) video.ontimeupdate = () => timeline.style.setProperty('--time', video.currentTime / video.duration || 0);
 }
 
-const storyMotion = matchMedia('(min-width: 820px) and (prefers-reduced-motion: no-preference)');
-for (const story of document.querySelectorAll('[data-repair]')) {
-  const chapters = [...story.querySelectorAll('[data-stage]')];
-  const shots = [...story.querySelectorAll('[data-frame]')];
-  const label = story.querySelector('[data-film-label]');
-  let frame = 0;
-
-  const paint = () => {
-    frame = 0;
-    if (!storyMotion.matches) {
-      story.removeAttribute('data-js-motion');
-      return;
+// A virtual inspection board. Reflected stripes bend only over the depressed metal.
+const inspection = document.querySelector('.inspection');
+if (inspection) {
+  const lamp = inspection.querySelector('.lamp'), range = inspection.querySelector('input');
+  const ctx = lamp.querySelector('canvas').getContext('2d');
+  ctx.scale(2,2);
+  function paint(value) {
+    range.value = Math.round(value);
+    ctx.clearRect(0,0,768,512);
+    const fade = ctx.createLinearGradient(0,192,0,425);
+    fade.addColorStop(0,'transparent'); fade.addColorStop(.24,'#fff6db'); fade.addColorStop(.72,'#fff5d9'); fade.addColorStop(1,'transparent');
+    ctx.strokeStyle = fade;
+    for (let n=-2;n<=2;n++) {
+      const x=207+value*3.1+n*14;
+      ctx.beginPath();
+      for (let y=192;y<=425;y+=2) {
+        const u=(x-358)/85, v=(y-302)/64;
+        const bend=(u*70+12*v)*Math.exp(-1.5*(u*u+v*v));
+        ctx.lineTo(x+(y-300)*.13+bend,y);
+      }
+      for (const [width,alpha] of [[13,.09],[5,.23],[2,.82]]) {
+        ctx.globalAlpha=alpha; ctx.lineWidth=width; ctx.stroke();
+      }
     }
-    if (!shots.every((image) => image.naturalWidth)) return;
-    if (!story.hasAttribute('data-js-motion')) story.dataset.jsMotion = '';
-    const center = window.innerHeight * .52;
-    const { item: chapter, bounds } = chapters.reduce((closest, item) => {
-      const current = item.getBoundingClientRect();
-      const distance = Math.abs(current.top + current.height / 2 - center);
-      return distance < closest.distance ? { item, distance, bounds: current } : closest;
-    }, { item: chapters[0], distance: Infinity, bounds: chapters[0].getBoundingClientRect() });
-    if (story.dataset.current !== chapter.dataset.stage) {
-      story.dataset.current = chapter.dataset.stage;
-      label.textContent = chapter.dataset.label;
-    }
-    if (chapter.dataset.stage === 'depart') {
-      const progress = Math.max(0, Math.min(1, (center - bounds.top) / bounds.height));
-      story.style.setProperty('--exit-shift', (progress * -24) + '%');
-      story.style.setProperty('--exit-opacity', 1 - progress * .72);
-    }
-  };
-
-  const update = () => {
-    if (!frame) frame = requestAnimationFrame(paint);
-  };
-  shots.forEach((image) => image.addEventListener('load', update));
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
-  storyMotion.addEventListener('change', update);
-  update();
+  }
+  let manual=false, queued=false;
+  range.oninput=()=>{ manual=true; paint(+range.value); };
+  function point(e) {
+    const bounds=lamp.getBoundingClientRect();
+    const scale=Math.max(bounds.width/768,bounds.height/512);
+    const x=(e.clientX-bounds.left-bounds.width/2)/scale+384;
+    manual=true; paint(Math.min(100,Math.max(0,(x-207)/3.1)));
+  }
+  lamp.onpointermove=point; lamp.onpointerdown=point;
+  function update(){
+    queued=false;
+    const rect=inspection.getBoundingClientRect();
+    if(rect.bottom<0 || rect.top>innerHeight){manual=false;return;}
+    if(!manual) paint(reduced.matches?50:Math.min(96,Math.max(4,50-87*(rect.top+(rect.height-innerHeight)/2)/Math.max(innerHeight*.7,rect.height-innerHeight))));
+  }
+  paint(50); update();
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update);}},{passive:true});
 }
 
+// Simulate fine clear-coat scratches visible around the reflected inspection light.
+// Both sides share the same photograph and optical centre.
+function clearCoat(canvas) {
+  const c=canvas.getContext('2d'); c.scale(2,2);
+  let seed=73;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  c.save();
+  c.beginPath(); c.ellipse(409,209,152,96,-.13,0,Math.PI*2); c.clip();
+  const haze=c.createRadialGradient(409,205,5,409,205,96);
+  haze.addColorStop(0,'rgba(255,251,240,.38)'); haze.addColorStop(.45,'rgba(238,237,230,.12)'); haze.addColorStop(1,'transparent');
+  c.fillStyle=haze;c.fillRect(240,110,330,215);
+  for(let i=0;i<3200;i++){
+    const a=rand()*Math.PI*2,r=8+rand()*99, angle=a+Math.PI/2+(rand()-.5)*.8;
+    const x=409+Math.cos(a)*r,y=205+Math.sin(a)*r*.82;
+    const len=2+rand()*15,dx=Math.cos(angle)*len,dy=Math.sin(angle)*len;
+    c.lineWidth=.18+rand()*.45;
+    c.strokeStyle='rgba(255,249,230,'+((1-r/108)**1.5*(.08+rand()*.58))+')';
+    c.beginPath();c.moveTo(x-dx/2,y-dy/2);c.quadraticCurveTo(x+rand()-.5,y+rand()-.5,x+dx/2,y+dy/2);c.stroke();
+  }
+  c.restore();
+}
 const comparison = document.querySelector('[data-comparison-set]');
 if (comparison) {
   const input = comparison.querySelector('input');
@@ -101,6 +105,7 @@ if (comparison) {
   const caption = comparison.querySelector('[data-compare-caption]');
   const selection = comparison.querySelector('.comparison-switch');
   const buttons = [...selection.querySelectorAll('button')];
+  clearCoat(comparison.querySelector('.swirls'));
   let pending = 0;
 
   const setSplit = () => {
@@ -127,6 +132,7 @@ if (comparison) {
       }
       if (version !== pending) return;
       [before.src, after.src] = sources;
+      comparison.classList.toggle('polishing', sources[0] === sources[1]);
       after.alt = button.dataset.alt;
       caption.textContent = button.dataset.caption;
       for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
@@ -153,6 +159,10 @@ if (calculator) {
     destination.searchParams.set('text', 'Здравствуйте! Хочу оценить ремонт по фото.\nУслуга: ' + label + '.\nКоличество участков: ' + quantity + '.\nОриентир из демо-калькулятора: ' + display + '.');
     link.href = destination.href;
   };
+  document.querySelectorAll('[data-pick]').forEach(link => link.onclick = () => {
+    service.value = link.dataset.pick;
+    calculate();
+  });
   calculator.addEventListener('change', calculate);
   calculator.addEventListener('submit', (event) => event.preventDefault());
   calculate();

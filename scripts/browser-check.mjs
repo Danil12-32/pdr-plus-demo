@@ -25,7 +25,7 @@ try {
     await page.context().route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
     await page.goto(origin);
     await page.evaluate(() => document.fonts.ready);
-    assert(await page.locator('.hero-photo').evaluate((image) => image.complete && image.naturalWidth > 0));
+    assert(await page.locator('.hero video').evaluate((video) => video.loop && video.muted && video.playsInline));
     const geometry = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const titleRange = document.createRange();
@@ -45,45 +45,42 @@ try {
     assert.deepEqual(geometry.clipped, [], width + 'px links clipped');
     assert.equal(await page.locator('.mobile-actions').isVisible(), width < 768);
 
-    if (width === 1280) {
-      await page.waitForFunction(() => document.querySelector('[data-intro]').dataset.introState === 'playing');
-      await page.getByRole('button', { name: 'Пропустить вступление' }).click();
-      assert(await page.locator('video').evaluate((movie) => movie.paused));
-      assert(await page.locator('[data-brand-visible]').count());
-      await page.getByRole('button', { name: 'Смотреть вступление' }).click();
-      await page.waitForFunction(() => document.querySelector('video').currentTime > .1 && !document.querySelector('video').paused);
-    }
-
+    await page.waitForFunction(() => document.querySelector('video').currentTime > .1);
+    const pause = page.locator('.hero .motion');
+    await pause.click();
+    assert(await page.locator('.hero video').evaluate(v=>v.paused));
+    await pause.click();
+    await page.waitForFunction(() => !document.querySelector('video').paused);
+    await page.locator('#beam').press('ArrowRight');
+    assert(await page.locator('.lamp canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x)));
     const slider = page.getByRole('slider', { name: /до и после/ });
     await slider.press('ArrowRight');
     assert.equal(await slider.getAttribute('aria-valuetext'), '61% изображения до ремонта');
     await page.waitForFunction(() => document.querySelector('.before-image').naturalWidth > 0);
     await page.getByRole('button', { name: 'Полировка', exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('.before-image').src.includes('polish-before.webp'));
+    await page.waitForFunction(() => document.querySelector('.before-image').src.includes('polish-after.webp'));
     assert.equal(await page.getByRole('button', { name: 'Полировка', exact: true }).getAttribute('aria-pressed'), 'true');
-    await page.getByRole('button', { name: 'Мойка', exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('.before-image').src.includes('wash-before.webp'));
-    await page.getByRole('button', { name: 'Салон', exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('.before-image').src.includes('interior-before.webp'));
+    assert(await page.locator('.swirls').isVisible());
+    await page.getByRole('button',{name:'Вмятина',exact:true}).click();
+    await page.waitForSelector('.before-image:visible');
+    assert(await page.locator('.before-image').evaluate(img=>getComputedStyle(img).maskImage.includes('radial-gradient')));
+    for (const selector of ['.polish-scene','.tile.reel','.reviews-section']) {
+      const reel=page.locator(selector).first();
+      await reel.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+      await reel.locator('video').evaluate(v=>new Promise((resolve,reject)=>{
+        if(v.currentTime>0&&!v.paused)return resolve();
+        v.addEventListener('timeupdate',()=>resolve(),{once:true});
+        setTimeout(()=>reject(Error('Video did not start '+v.src)),10000);
+      }));
+    }
+    await page.locator('.tile [data-pick="chip"]').click();
+    assert.equal(await page.locator('#calc-service').inputValue(),'chip');
     await page.getByLabel('Услуга', { exact: true }).selectOption('polish');
     await page.getByLabel('Количество участков').selectOption('3');
     assert.match(await page.locator('#calc-total').innerText(), /3\s*000/);
     const message = new URL(await page.getByRole('link', { name: 'Уточнить в Telegram' }).getAttribute('href')).searchParams.get('text');
     assert.match(message, /Локальная полировка/);
     assert.match(message, /Количество участков: 3/);
-    if (width >= 820) {
-      await page.waitForSelector('[data-repair][data-js-motion]');
-      for (const stage of ['before', 'during', 'after', 'before']) {
-        await page.locator('#stage-' + stage).evaluate((element) => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
-        await page.waitForFunction((id) => document.querySelector('[data-repair]').dataset.current === id, stage);
-      }
-      for (const stage of ['open', 'exploded', 'reassembled', 'depart']) {
-        await page.locator('#tech-' + stage).evaluate((element) => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
-        await page.waitForFunction((id) => document.querySelector('[data-cutaway]').dataset.current === id, stage);
-      }
-    } else {
-      assert(await page.locator('.chapter-photo').first().isVisible());
-    }
     await page.getByText('Какие фото прислать?', { exact: true }).click();
     assert(await page.getByText(/Сделайте общий кадр детали/).isVisible());
     assert.deepEqual(errors, [], width + 'px script errors');
@@ -103,9 +100,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   await page.context().route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   await page.goto(origin);
-  assert.equal(await page.locator('.film').first().isVisible(), false, 'Sticky film should respect reduced motion');
-  assert.equal(await page.locator('video').getAttribute('src'), null, 'Intro should not autoplay with reduced motion');
-  assert(await page.locator('.chapter-photo').first().isVisible());
+  assert(await page.locator('.hero video').evaluate(v=>v.paused));
+  assert(await page.locator('#beam').isVisible());
   await page.getByRole('link', { name: 'Открыть Telegram' }).click();
   await page.waitForURL('**/thanks.html');
   assert(await page.getByRole('heading', { name: 'Спасибо, что заглянули.' }).isVisible());
