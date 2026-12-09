@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFile, cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { basename, extname, join, relative, resolve, sep } from 'node:path';
@@ -108,6 +109,18 @@ async function build() {
     await appendFile(join(output, 'app.js'), '\n' + hook);
   }
   await writeFile(errorFile, (await readFile(errorFile, 'utf8')).replaceAll('href="/"', 'href="' + site.pathname + '"'));
+  const cachedAssets = ['style.css', 'app.js', 'assets/hero.webp', 'assets/panel.webp', 'assets/mark.svg'];
+  const assetVersions = new Map(await Promise.all(cachedAssets.map(async (asset) => {
+    const bytes = await readFile(join(output, asset));
+    const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+    return [asset, asset + '?v=' + digest];
+  })));
+  for (const page of (await filesIn(output)).filter((path) => path.endsWith('.html'))) {
+    const html = await readFile(page, 'utf8');
+    await writeFile(page, html.replace(/\b(href|src)="([^"]+)"/g, (original, attribute, url) => {
+      return assetVersions.has(url) ? attribute + '="' + assetVersions.get(url) + '"' : original;
+    }));
+  }
   await writeFile(join(output, '.nojekyll'), '');
   await check(output, site.pathname);
 }
