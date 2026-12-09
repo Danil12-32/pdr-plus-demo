@@ -18,8 +18,8 @@ try {
   });
   browser = await chromium.launch({ channel: 'chrome' });
 
-  for (const width of [320, 390, 768, 1280]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, isMobile: false, hasTouch: width < 600 });
+  for (const [width,height,touch] of [[320,568,true],[390,844,true],[430,932,true],[667,375,true],[768,1024,true],[820,1180,true],[844,390,true],[1024,768,true],[1280,900,false],[1920,1080,false]]) {
+    const page = await browser.newPage({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.context().route('**/*', (route) => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
@@ -43,14 +43,33 @@ try {
     assert.equal(geometry.overflow, false, width + 'px horizontal overflow');
     assert(geometry.title, width + 'px hero heading clipped');
     assert.deepEqual(geometry.clipped, [], width + 'px links clipped');
-    assert.equal(await page.locator('.mobile-actions').isVisible(), width < 768);
+    assert.equal(await page.locator('.mobile-actions').isVisible(), width < 768 && height > 520);
 
     await page.waitForFunction(() => document.querySelector('video').currentTime > .1);
-    const pause = page.locator('.hero .motion');
-    await pause.click();
+    assert.equal(await page.locator('.motion,.timeline,video[controls]').count(),0);
+    const toggle=page.locator('.motion-setting');
+    await toggle.focus();
+    await toggle.press('Enter');
     assert(await page.locator('.hero video').evaluate(v=>v.paused));
-    await pause.click();
-    await page.waitForFunction(() => !document.querySelector('video').paused);
+    await toggle.press('Enter');
+    await page.waitForFunction(()=>!document.querySelector('video').paused);
+    if(width<=900){
+      await page.locator('.compact-nav summary').tap();
+      await page.locator('.compact-nav a[href="#work"]').tap();
+      assert.equal(await page.locator('.compact-nav').evaluate(m=>m.open),false);
+    }
+    for(const selector of ['.estimate-car','[data-service="dent"] img']){
+      await page.locator(selector).evaluate(img=>{img.loading='eager';return img.decode()});
+    }
+    if(touch){
+      const lamp=page.locator('.lamp');
+      await lamp.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      const box=await lamp.boundingBox();
+      await page.touchscreen.tap(box.x+box.width*.42,Math.min(height/2,box.y+box.height*.5));
+      const first=await page.locator('#beam').inputValue();
+      await page.touchscreen.tap(box.x+box.width*.58,Math.min(height/2,box.y+box.height*.5));
+      assert.notEqual(await page.locator('#beam').inputValue(),first,'touch lamp '+width);
+    }
     await page.locator('#beam').press('ArrowRight');
     assert(await page.locator('.lamp canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x)));
     const slider = page.getByRole('slider', { name: /до и после/ });
@@ -85,7 +104,7 @@ try {
     assert(await page.getByText(/Сделайте общий кадр детали/).isVisible());
     assert.deepEqual(errors, [], width + 'px script errors');
 
-    if (width === 390 || width === 1280) {
+    if ([390,768,1280].includes(width)) {
       await page.addScriptTag({ path: axe });
       const violations = await page.evaluate(async () => {
         const { violations } = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] });

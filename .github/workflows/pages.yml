@@ -34,6 +34,15 @@ jobs:
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           bash scripts/intro-film.sh
         name: Монтаж и сжатие видео
+      - uses: actions/cache@v4
+        id: photo
+        with:
+          path: site/assets/silver-coupe.webp
+          key: coupe-${{ hashFiles('scripts/coupe.sh') }}
+      - if: steps.photo.outputs.cache-hit != 'true'
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          bash scripts/coupe.sh
       - run: node scripts/site.mjs check
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.59.1 axe-core@4.10.3
       - run: node scripts/browser-check.mjs

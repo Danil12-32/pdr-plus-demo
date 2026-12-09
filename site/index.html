@@ -23,6 +23,7 @@
 </head>
 <body class="has-mobile-actions cinema">
   <a class="skip" href="#main">К содержанию</a>
+  <button class="skip motion-setting" type="button" hidden>Остановить фоновые видео</button>
   <header class="site-header" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="PDR Plus, к началу"><span>PDR<span class="brand-plus">+</span></span></a>
@@ -34,18 +35,27 @@
         <a href="#contacts">Как проехать</a>
       </nav>
       <a class="quick-price" href="#services">Цены</a>
+      <details class="compact-nav">
+        <summary>Меню</summary>
+        <nav aria-label="Разделы сайта">
+          <a href="#work">Как работает PDR</a><a href="#result-title">До и после</a>
+          <a href="#services">Услуги и цены</a><a href="#calculator">Калькулятор</a>
+          <a href="#reviews">Отзывы</a><a href="#contacts">Как проехать</a>
+          <a href="#estimate">Оценить по фото</a><a href="#faq">Частые вопросы</a>
+        </nav>
+      </details>
       <a class="button button-outline head-action" href="#estimate">Оценить по фото</a>
     </div>
   </header>
   <main id="main">
     <section class="hero reel" aria-labelledby="headline" data-intro>
-      <video muted playsinline loop autoplay preload="auto" src="assets/intro.mp4" poster="assets/intro.webp" aria-hidden="true"></video><button type="button" class="motion" aria-label="Пауза" hidden><span aria-hidden="true"></span></button>
+      <video muted playsinline loop autoplay preload="auto" src="assets/intro.mp4" poster="assets/intro.webp" aria-hidden="true"></video>
       <div class="shell hero-body">
         
         <h1 id="headline">Удаление вмятин<br><span class="accent">без покраски</span></h1>
         <div class="hero-actions"><a class="button button-accent" href="#estimate">Оценить по фото <span aria-hidden="true">↗</span></a><a href="#services" class="text-link">Услуги и цены</a></div>
       </div>
-      <div class="shell hero-footer"><a href="#work">Кемерово · Как работает PDR <span class="down-icon" aria-hidden="true"></span></a><div class="timeline" aria-hidden="true"></div></div>
+      <div class="shell hero-footer"><a href="#work">Кемерово · Как работает PDR <span class="down-icon" aria-hidden="true"></span></a></div>
     </section>
     <section id="work" class="inspection" aria-labelledby="repair-title">
       <div class="inspection-stage">
@@ -56,7 +66,7 @@
         <div class="shell inspect-copy">
           
           <h2 id="repair-title">Свет выдаёт<br><span class="accent">вмятину</span></h2>
-          <p>Проведите по двери. Там, где полосы изгибаются, металл ушёл внутрь. Так мастер видит границы повреждения.</p>
+          <p>Проведите по двери пальцем или мышью. Там, где полосы изгибаются, металл ушёл внутрь. Так мастер видит границы повреждения.</p>
           <label for="beam">Положение лампы</label><input id="beam" type="range" min="0" max="100" value="50">
         </div>
       </div>
@@ -95,7 +105,7 @@
     </section>
 
     <section class="reel polish-scene" aria-labelledby="polish-title">
-      <video muted playsinline loop preload="none" data-film-src="assets/machine.mp4" poster="assets/machine.webp" aria-hidden="true"></video><button type="button" class="motion" aria-label="Пауза" hidden><span aria-hidden="true"></span></button>
+      <video muted playsinline loop preload="none" data-film-src="assets/machine.mp4" poster="assets/machine.webp" aria-hidden="true"></video>
       <div class="shell"><h2 id="polish-title">Когда хватает<br><span class="accent">полировки</span></h2><p>Если металл ровный, а на лаке остались лёгкие потёртости, мастер может отполировать только повреждённый участок. Для глубоких сколов подбирают другой способ.</p><a class="text-link" href="#calculator" data-pick="polish">Рассчитать полировку ↓</a></div>
     </section>
     <section id="services" class="services-section section-pad" aria-labelledby="services-title">
@@ -106,10 +116,10 @@
         </div>
         <div class="service-layout">
           <div class="service-menu">
-            <article data-service="dent" data-rate="1500" class="tile "><img loading="lazy" src="assets/repair-detail.webp" alt=""><div class="tile-copy"><div><h3>Небольшая вмятина</h3><p>Локальный след от удара на двери или крыле.</p></div><strong>от 1 500 ₽</strong><a href="#calculator" data-pick="dent" aria-label="Рассчитать стоимость услуги «Небольшая вмятина»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
-            <article data-service="crease" data-rate="3500" class="tile "><img loading="lazy" src="assets/repair-before.webp" alt=""><div class="tile-copy"><div><h3>Глубокая вмятина или залом</h3><p>Повреждение металла на двери, капоте или крыле. Возможность PDR зависит от состояния краски.</p></div><strong>от 3 500 ₽</strong><a href="#calculator" data-pick="crease" aria-label="Рассчитать стоимость услуги «Глубокая вмятина или залом»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
-            <article data-service="polish" data-rate="1000" class="tile reel"><video muted playsinline loop preload="none" data-film-src="assets/pad.mp4" poster="assets/pad.webp" aria-hidden="true"></video><button type="button" class="motion" aria-label="Пауза" hidden><span aria-hidden="true"></span></button><div class="tile-copy"><div><h3>Локальная полировка</h3><p>Поверхностные потёртости и следы на лаке.</p></div><strong>от 1 000 ₽</strong><a href="#calculator" data-pick="polish" aria-label="Рассчитать стоимость услуги «Локальная полировка»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
-            <article data-service="chip" data-rate="1200" class="tile reel"><video muted playsinline loop preload="none" data-film-src="assets/cloth.mp4" poster="assets/cloth.webp" aria-hidden="true"></video><button type="button" class="motion" aria-label="Пауза" hidden><span aria-hidden="true"></span></button><div class="tile-copy"><div><h3>Маскировка царапин и сколов</h3><p>Способ обработки зависит от глубины повреждения.</p></div><strong>от 1 200 ₽</strong><a href="#calculator" data-pick="chip" aria-label="Рассчитать стоимость услуги «Маскировка царапин и сколов»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
+            <article data-service="dent" data-rate="1500" class="tile "><img loading="lazy" src="assets/door-ding.webp" alt="Небольшая вмятина на синей двери видна по изгибу отражения"><div class="tile-copy"><div><h3>Небольшая вмятина</h3><p>След от соседней двери на парковке. Если краска цела, металл часто удаётся выправить без покраски.</p></div><strong>от 1 500 ₽</strong><a href="#calculator" data-pick="dent" aria-label="Рассчитать стоимость услуги «Небольшая вмятина»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
+            <article data-service="crease" data-rate="3500" class="tile "><img loading="lazy" src="assets/repair-before.webp" alt=""><div class="tile-copy"><div><h3>Глубокая вмятина или залом</h3><p>Мастер осмотрит сгиб металла и лак, чтобы понять, можно ли сохранить краску.</p></div><strong>от 3 500 ₽</strong><a href="#calculator" data-pick="crease" aria-label="Рассчитать стоимость услуги «Глубокая вмятина или залом»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
+            <article data-service="polish" data-rate="1000" class="tile reel"><video muted playsinline loop preload="none" data-film-src="assets/pad.mp4" poster="assets/pad.webp" aria-hidden="true"></video><div class="tile-copy"><div><h3>Локальная полировка</h3><p>Поверхностные потёртости и следы на лаке.</p></div><strong>от 1 000 ₽</strong><a href="#calculator" data-pick="polish" aria-label="Рассчитать стоимость услуги «Локальная полировка»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
+            <article data-service="chip" data-rate="1200" class="tile reel"><video muted playsinline loop preload="none" data-film-src="assets/cloth.mp4" poster="assets/cloth.webp" aria-hidden="true"></video><div class="tile-copy"><div><h3>Маскировка царапин и сколов</h3><p>Способ обработки зависит от глубины повреждения.</p></div><strong>от 1 200 ₽</strong><a href="#calculator" data-pick="chip" aria-label="Рассчитать стоимость услуги «Маскировка царапин и сколов»">Рассчитать <span aria-hidden="true">↗</span></a></div></article>
 
           </div>
         </div>
@@ -144,11 +154,11 @@
     </section>
 
     <section class="reviews-section section-pad reel" id="reviews" aria-labelledby="reviews-title">
-      <video muted playsinline loop preload="none" data-film-src="assets/finish.mp4" poster="assets/finish.webp" aria-hidden="true"></video><button type="button" class="motion" aria-label="Пауза" hidden><span aria-hidden="true"></span></button>
+      <video muted playsinline loop preload="none" data-film-src="assets/finish.mp4" poster="assets/finish.webp" aria-hidden="true"></video>
       <div class="shell review-grid">
         <div>
           <h2 id="reviews-title">Отзывы клиентов</h2>
-          <p class="review-score"><strong>5,0</strong><span>из 5 в 2ГИС<br>по 20 оценкам</span></p>
+          <p class="review-score"><strong>5,0</strong><span>из 5 в 2ГИС<br>20 оценок · 19 отзывов</span></p>
           <a class="text-link" href="https://2gis.ru/kemerovo/firm/70000001115568575/tab/reviews">Все отзывы в 2ГИС</a>
         </div>
         <div class="review-list">
@@ -181,6 +191,7 @@
 
     <section class="estimate-section section-pad" id="estimate" aria-labelledby="estimate-title">
       <div class="shell estimate-grid">
+        <img class="estimate-car" src="assets/silver-coupe.webp" alt="Серебристый спорткар на закате" width="1200" height="900" loading="lazy">
         <div>
           <h2 id="estimate-title">Покажите <span class="accent">вмятину</span></h2>
           <p>Снимите повреждение крупно и под углом, добавьте общий кадр детали и напишите марку автомобиля.</p>
@@ -209,7 +220,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <a class="brand" href="#top" aria-label="PDR Plus, к началу"><span>PDR<span class="brand-plus">+</span></span></a>
-      <p>Демо PDR Plus. Видео и графика иллюстрируют услуги.<br>Дизайн и разработка CardLab</p>
+      <p>Демонстрационный сайт для PDR Plus. Видео и графика иллюстрируют услуги.<br>Дизайн и разработка CardLab</p>
       <a class="text-link" href="https://2gis.ru/kemerovo/firm/70000001115568575">Карточка мастерской</a>
     </div>
   </footer>

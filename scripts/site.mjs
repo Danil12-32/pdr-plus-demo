@@ -111,7 +111,7 @@ async function build() {
   await writeFile(errorFile, (await readFile(errorFile, 'utf8')).replaceAll('href="/"', 'href="' + site.pathname + '"'));
   const cachedAssets = [
     'style.css', 'app.js', 'assets/intro.mp4', 'assets/hero.webp', 'assets/mark.svg',
-    'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/repair-detail.webp', 'assets/arrival.webp',
+    'assets/repair-before.webp', 'assets/repair-during.webp', 'assets/repair-after.webp', 'assets/door-ding.webp', 'assets/silver-coupe.webp', 'assets/arrival.webp',
     'assets/polish-after.webp', 'assets/intro.webp',
     ...['machine','pad','cloth','finish'].flatMap(name=>['assets/'+name+'.mp4','assets/'+name+'.webp']),
   ];

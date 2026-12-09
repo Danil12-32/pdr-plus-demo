@@ -1,35 +1,50 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-for (const reel of document.querySelectorAll('.reel')) {
-  const video = reel.querySelector('video');
-  const button = reel.querySelector('.motion');
-  let visible = false, stopped = reduced.matches, pending = false;
-  video.muted = true;
-  video.autoplay = false;
-  button.hidden = false;
-  function label() {
-    const paused = stopped || (visible && video.paused && !pending);
-    button.classList.toggle('paused', paused);
-    button.setAttribute('aria-label', paused ? 'Продолжить видео' : 'Пауза');
-    button.title = button.getAttribute('aria-label');
+const motionSetting = document.querySelector('.motion-setting');
+if (motionSetting) {
+  let stopped = reduced.matches;
+  const visible = new Set();
+  const videos = [...document.querySelectorAll('.reel video')];
+  function sync() {
+    motionSetting.textContent = stopped ? 'Включить фоновые видео' : 'Остановить фоновые видео';
+    for (const video of videos) {
+      if (stopped || document.hidden || !visible.has(video)) { video.pause(); continue; }
+      if (!video.src) video.src = video.dataset.filmSrc;
+      video.muted = true;
+      video.play().catch(() => { /* Keep the poster when autoplay is unavailable. */ });
+    }
   }
-  async function sync() {
-    if (!visible || stopped || document.hidden) { video.pause(); label(); return; }
-    if (!video.src) video.src = video.dataset.filmSrc;
-    pending = true;
-    label();
-    try { await video.play(); }
-    catch (error) { if (error.name !== 'AbortError') stopped = true; }
-    finally { pending = false; label(); }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    sync();
+  });
+  for (const video of videos) {
+    video.autoplay = false;
+    video.pause();
+    observer.observe(video);
+    video.closest('.reel').addEventListener('click', event => {
+      if (event.target.closest('a,button,input,select') || getSelection()?.toString()) return;
+      stopped = !video.paused;
+      sync();
+    });
   }
-  if (stopped) video.pause();
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, {threshold:0}).observe(reel);
-  button.onclick = () => { stopped = !button.classList.contains('paused'); sync(); };
-  video.addEventListener('playing', label);
-  video.addEventListener('pause', label);
+  motionSetting.hidden = false;
+  motionSetting.onclick = () => { stopped = !stopped; sync(); };
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', () => { stopped = reduced.matches; sync(); });
-  const timeline = reel.querySelector('.timeline');
-  if (timeline) video.ontimeupdate = () => timeline.style.setProperty('--time', video.currentTime / video.duration || 0);
+  sync();
+}
+const menu = document.querySelector('.compact-nav');
+if (menu) {
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+  menu.addEventListener('focusout', e => { if (!menu.contains(e.relatedTarget)) menu.open = false; });
 }
 
 // A virtual inspection board. Reflected stripes bend only over the depressed metal.
@@ -65,7 +80,8 @@ if (inspection) {
     const x=(e.clientX-bounds.left-bounds.width/2)/scale+384;
     manual=true; paint(Math.min(100,Math.max(0,(x-207)/3.1)));
   }
-  lamp.onpointermove=point; lamp.onpointerdown=point;
+  lamp.onpointermove=point;
+  lamp.onpointerdown=e=>{lamp.setPointerCapture(e.pointerId);point(e);};
   function update(){
     queued=false;
     const rect=inspection.getBoundingClientRect();
@@ -73,6 +89,7 @@ if (inspection) {
     if(!manual) paint(reduced.matches?50:Math.min(96,Math.max(4,50-87*(rect.top+(rect.height-innerHeight)/2)/Math.max(innerHeight*.7,rect.height-innerHeight))));
   }
   paint(50); update();
+  addEventListener('resize',update);
   addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update);}},{passive:true});
 }
 
