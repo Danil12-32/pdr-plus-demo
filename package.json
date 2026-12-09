@@ -1,0 +1,10 @@
+{
+  "name": "pdr-plus-demo",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/site.mjs check",
+    "build": "node scripts/site.mjs build",
+    "preview": "node scripts/site.mjs serve",
+    "design:setup": "npx --yes impeccable@4.13.1 install --providers=codex --scope=project && npx --yes skills add Nutlope/hallmark --skill hallmark --agent codex --yes"
+  }
+}

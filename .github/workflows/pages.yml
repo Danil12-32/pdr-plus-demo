@@ -1,0 +1,56 @@
+name: Проверка и публикация демо
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node scripts/site.mjs check
+      - run: node scripts/site.mjs build
+        env:
+          PDR_SITE_URL: ${{ vars.PDR_SITE_URL || 'https://danil12-32.github.io/pdr-plus-demo/' }}
+          PDR_GA4_ID: ${{ vars.PDR_GA4_ID }}
+          PDR_RELEASE: ${{ vars.PDR_RELEASE }}
+      - run: npx --yes impeccable@4.13.1 detect --github dist
+        name: Дизайн-аудит Impeccable
+        env:
+          DO_NOT_TRACK: 1
+        continue-on-error: true
+      - uses: actions/checkout@v5
+        with:
+          repository: Nutlope/hallmark
+          ref: 04977e15f3dfd6ee4b74c887dac3eb52665d6c92
+          path: .hallmark-upstream
+          persist-credentials: false
+      - run: node .hallmark-upstream/skills/hallmark/scripts/sloplint.mjs dist --genre atmospheric
+        name: Дизайн-аудит Hallmark
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publication
