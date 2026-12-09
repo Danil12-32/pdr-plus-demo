@@ -17,10 +17,23 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: |
+      - uses: actions/cache@v4
+        id: films
+        with:
+          path: |
+            site/assets/*.mp4
+            site/assets/intro.webp
+            site/assets/night.webp
+            site/assets/finish.webp
+            site/assets/machine.webp
+            site/assets/pad.webp
+            site/assets/cloth.webp
+          key: pdr-films-${{ hashFiles('scripts/intro-film.sh') }}
+      - if: steps.films.outputs.cache-hit != 'true'
+        run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           bash scripts/intro-film.sh
-        name: Сборка видео для первого экрана
+        name: Монтаж и сжатие видео
       - run: node scripts/site.mjs check
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.59.1 axe-core@4.10.3
       - run: node scripts/browser-check.mjs
