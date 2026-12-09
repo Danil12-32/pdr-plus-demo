@@ -5,7 +5,7 @@ if (hero) {
   let frame = 0;
   const resetLight = () => {
     cancelAnimationFrame(frame);
-    for (const property of ['--light-x', '--light-y', '--tilt-x', '--tilt-y', '--light-opacity']) {
+    for (const property of ['--light-x', '--light-y', '--tilt-x', '--tilt-y', '--light-opacity', '--light-mix']) {
       hero.style.removeProperty(property);
     }
   };
@@ -19,6 +19,7 @@ if (hero) {
     frame = requestAnimationFrame(() => {
       hero.style.setProperty('--light-x', (22 + x * 68) + '%');
       hero.style.setProperty('--light-y', (12 + y * 74) + '%');
+      hero.style.setProperty('--light-mix', Math.round(8 + x * 68) + '%');
       hero.style.setProperty('--tilt-x', ((0.5 - y) * 5) + 'deg');
       hero.style.setProperty('--tilt-y', ((x - 0.5) * 7) + 'deg');
       hero.style.setProperty('--light-opacity', '.62');

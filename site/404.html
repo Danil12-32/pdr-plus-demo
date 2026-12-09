@@ -4,17 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Страница не найдена — PDR Plus</title>
+  <title>Страница не найдена | PDR Plus</title>
   <meta name="description" content="Вернитесь на главную сайта PDR Plus или позвоните в мастерскую.">
   <style>
-    *{box-sizing:border-box}
-    body{min-height:100svh;margin:0;padding:clamp(1.3rem,8vw,8rem);display:grid;align-content:center;color:#eeeee7;background:#171b16;font:1rem/1.6 "Segoe UI",sans-serif}
-    nav{color:#d5dacd;margin-bottom:1.75rem}
+    /* Hallmark · atmospheric · authored palette */
+    :root {
+      --paper: #eff1ee;
+      --ink: #171b16;
+      --lime: #dcfc62;
+      --muted: #d5dacd;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
+    body{min-height:100svh;margin:0;padding:clamp(1.3rem,8vw,8rem);display:grid;align-content:center;color:var(--paper);background:var(--ink);font:1rem/1.6 "Segoe UI",sans-serif}
+    nav{color:var(--muted);margin-bottom:1.75rem}
     a{color:inherit;text-underline-offset:.25em}
-    a:focus-visible{outline:3px solid #fff;outline-offset:4px}
-    h1{max-width:12em;font-size:clamp(2.6rem,9vw,7.5rem);line-height:.96;letter-spacing:-.075em;margin:.2em 0;color:#dcfc62}
-    p{max-width:33rem;margin:0 0 1.6rem;color:#dfe3d8}
-    .home{display:inline-block;background:#dcfc62;color:#171b16;font-weight:bold;text-decoration:none;padding:.75rem 1rem;margin:0 1rem .7rem 0;border-radius:3px}
+    a:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+    a:active{text-decoration-thickness:2px}
+    h1{max-width:12em;font-size:clamp(2.6rem,9vw,7.5rem);line-height:.96;letter-spacing:-.05em;margin:.2em 0;color:var(--lime);text-wrap:balance}
+    p{max-width:33rem;margin:0 0 1.6rem;color:var(--muted)}
+    .home{display:inline-block;background:var(--lime);color:var(--ink);font-weight:bold;text-decoration:none;padding:.75rem 1rem;margin:0 1rem .7rem 0;border-radius:3px}
   </style>
 </head>
 <body>
