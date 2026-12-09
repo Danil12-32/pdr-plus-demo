@@ -84,15 +84,15 @@ function clearCoat(canvas) {
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   c.save();
   c.beginPath(); c.ellipse(409,209,152,96,-.13,0,Math.PI*2); c.clip();
-  const haze=c.createRadialGradient(409,205,5,409,205,96);
+  const haze=c.createRadialGradient(409,198,5,409,198,105);
   haze.addColorStop(0,'rgba(255,251,240,.38)'); haze.addColorStop(.45,'rgba(238,237,230,.12)'); haze.addColorStop(1,'transparent');
   c.fillStyle=haze;c.fillRect(240,110,330,215);
-  for(let i=0;i<3200;i++){
-    const a=rand()*Math.PI*2,r=8+rand()*99, angle=a+Math.PI/2+(rand()-.5)*.8;
-    const x=409+Math.cos(a)*r,y=205+Math.sin(a)*r*.82;
-    const len=2+rand()*15,dx=Math.cos(angle)*len,dy=Math.sin(angle)*len;
+  for(let i=0;i<4400;i++){
+    const a=rand()*Math.PI*2,r=Math.sqrt(rand())*105, angle=a+Math.PI/2+(rand()-.5)*1.24;
+    const x=409+Math.cos(a)*r+(rand()-.5)*22,y=198+Math.sin(a)*r*.82+(rand()-.5)*12;
+    const len=2+rand()*20,dx=Math.cos(angle)*len,dy=Math.sin(angle)*len;
     c.lineWidth=.18+rand()*.45;
-    c.strokeStyle='rgba(255,249,230,'+((1-r/108)**1.5*(.08+rand()*.58))+')';
+    c.strokeStyle='rgba(255,249,230,'+((1-r/108)**1.5*(.09+rand()*.68))+')';
     c.beginPath();c.moveTo(x-dx/2,y-dy/2);c.quadraticCurveTo(x+rand()-.5,y+rand()-.5,x+dx/2,y+dy/2);c.stroke();
   }
   c.restore();
